@@ -2,6 +2,8 @@
 
 The Accordion in `src/ui/accordion.jsx` adapts [shadcn/ui Accordion as listed on 21st.dev](https://dev.21st.dev/@shadcn/components/accordion) from its [open upstream source](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/accordion.tsx). The adaptation uses local CSS and the standalone Radix Accordion dependency.
 
+The account menu in `src/ui/dropdown-menu.jsx` adapts [shadcn/ui Dropdown Menu](https://21st.dev/@shadcn/components/dropdown-menu), retrieved directly using 21st.dev catalog entry `997`. It uses the Radix Dropdown Menu dependency and local CSS.
+
 ## shadcn/ui
 
 MIT License

@@ -2,7 +2,7 @@ import { StrictMode, useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
-  Activity, ArrowRight, BookOpen, Boxes, ChevronRight, CircleHelp, Database, FlaskConical, GitBranch, GitMerge,
+  Activity, ArrowRight, BookOpen, Boxes, ChevronDown, ChevronRight, CircleHelp, Database, FlaskConical, GitBranch, GitMerge,
   LayoutDashboard, LockKeyhole, LogOut, Menu, Network, PlugZap, Radio, RefreshCw, Settings2, Shield, ShieldAlert,
   ShieldCheck, Siren, SquareTerminal, X,
 } from 'lucide-react';
@@ -10,6 +10,9 @@ import { api } from './api.js';
 import { AnalyticsPage, LedgerPage, RequestsPage, SettingsPage } from './audit.jsx';
 import { NetworkPage, Overview } from './overview.jsx';
 import { Badge, Brand, Notice, Updated, pretty } from './ui.jsx';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from './ui/dropdown-menu.jsx';
 import {
   AuthorityPage, ContinuityPage, DeceptionPage, EvidencePage, IncidentsPage, MigrationPage,
   NodesPage, QuarantinePage, RecoveryPage,
@@ -194,8 +197,25 @@ function Console({ user, onLogout }) {
         <div className="topbar-right">
           <Badge dot={false} tone="amber">DEMO</Badge>
           <span className="topbar-broker"><PlugZap size={15} aria-hidden="true" /> MQTT disabled</span>
-          <div className="user-chip"><span className="avatar">{user.username.slice(0, 2).toUpperCase()}</span><div><strong>{user.username}</strong><small>{pretty(user.role)}</small></div></div>
-          <button type="button" className="icon-button" aria-label="Sign out" title="Sign out" onClick={signOut}><LogOut size={17} /></button>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="account-trigger" aria-label="Account menu">
+              <span className="avatar" aria-hidden="true">{user.username.slice(0, 2).toUpperCase()}</span>
+              <span className="account-copy"><strong>{user.username}</strong><small>{pretty(user.role)}</small></span>
+              <ChevronDown className="account-chevron" size={14} aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="account-menu" align="end" sideOffset={8} collisionPadding={12}>
+              <DropdownMenuLabel className="account-menu-label">
+                <strong>{user.username}</strong><small>{pretty(user.role)}</small>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator className="account-menu-separator" />
+              <DropdownMenuItem asChild>
+                <Link to="/settings"><Settings2 size={16} aria-hidden="true" />Settings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="account-sign-out" onSelect={signOut}>
+                <LogOut size={16} aria-hidden="true" />Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </header>
       <main id="main-content" className="content">

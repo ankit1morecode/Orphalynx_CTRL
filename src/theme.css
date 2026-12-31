@@ -52,20 +52,33 @@ svg { flex-shrink: 0; vertical-align: middle; }
 .nav-group a.active { color: #92efdd; border-color: #315756; background: #1a3539; }
 .sidebar-footer { padding: 14px 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
 .environment-icon { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 7px; color: var(--teal); background: var(--panel); }
-.sidebar-footer strong, .sidebar-footer small, .user-chip strong, .user-chip small { display: block; }
-.sidebar-footer strong, .user-chip strong { font-size: 12px; }
-.sidebar-footer small, .user-chip small { font-size: 11px; color: var(--muted); }
+.sidebar-footer strong, .sidebar-footer small, .account-copy strong, .account-copy small { display: block; }
+.sidebar-footer strong, .account-copy strong { font-size: 12px; }
+.sidebar-footer small, .account-copy small { font-size: 11px; color: var(--muted); }
 .main-area { min-width: 0; }
 .topbar { height: 64px; padding-inline: 26px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #121722; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 3; }
-.topbar-left, .topbar-right, .topbar-broker, .user-chip { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.topbar-left, .topbar-right, .topbar-broker { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .topbar-left { font-size: 13px; }
-.topbar-left strong, .user-chip strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-left strong, .account-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .breadcrumb-root, .breadcrumb-separator, .topbar-broker { color: var(--muted); }
 .topbar-right { gap: 15px; }
 .topbar-broker { font-size: 12px; white-space: nowrap; }
-.user-chip { padding-left: 14px; border-left: 1px solid var(--border); }
-.user-chip > div { min-width: 0; max-width: 126px; }
-.avatar { width: 32px; height: 32px; border-radius: 50%; background: #303758; border: 1px solid #4a5379; display: grid; place-items: center; color: #d6d9ff; font-weight: 700; font-size: 11px; }
+.account-trigger { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 38px; padding: 4px 8px 4px 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); text-align: left; }
+.account-trigger:hover, .account-trigger[data-state="open"] { border-color: #4b5b74; background: #212a3a; }
+.account-copy { min-width: 0; max-width: 132px; line-height: 1.2; }
+.account-copy small { margin-top: 3px; }
+.avatar { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(140deg, #2a5360, #293959); border: 1px solid #3f6278; display: grid; place-items: center; color: #ccf7f1; font-weight: 700; font-size: 10px; flex-shrink: 0; }
+.account-chevron { color: var(--muted); transition: transform .16s; }
+.account-trigger[data-state="open"] .account-chevron { transform: rotate(180deg); }
+.account-menu { z-index: 10; min-width: 208px; max-width: calc(100vw - 24px); padding: 5px; border: 1px solid #3a485f; border-radius: 9px; background: #1a2231; box-shadow: 0 12px 28px #080c16a1; }
+.account-menu-label { padding: 8px 9px 6px; overflow-wrap: anywhere; }
+.account-menu-label strong, .account-menu-label small { display: block; font-size: 12px; }
+.account-menu-label small { color: var(--muted); font-size: 11px; margin-top: 3px; }
+.account-menu-separator { height: 1px; background: var(--border); margin: 4px 0; }
+.account-menu .dropdown-item { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 7px 9px; border-radius: 5px; outline: none; cursor: pointer; color: #d4dfef; font-size: 12px; font-weight: 600; }
+.account-menu .dropdown-item[data-highlighted] { color: #f5fbff; background: #2a374d; }
+.account-menu .account-sign-out { color: #ffb6bf; }
+.account-menu .account-sign-out[data-highlighted] { color: #ffd2d7; background: #3b2a38; }
 .content { max-width: 1640px; margin: auto; padding: 25px 26px 30px; }
 .page-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
 h1 { font-size: clamp(27px, 2.65vw, 38px); letter-spacing: -.95px; font-weight: 730; line-height: 1.12; }
@@ -265,7 +278,7 @@ textarea { resize: vertical; }
   .mobile-toggle { display: inline-grid; }
   .mobile-overlay { display: block; position: fixed; inset: 0; z-index: 4; border: 0; background: #070c15b9; }
   .topbar-right { gap: 8px; }
-  .user-chip { display: none; }
+  .account-trigger .account-copy { display: none; }
   .breadcrumb-root, .breadcrumb-separator { display: none; }
   .content { padding: 16px 11px 24px; }
   .page-heading { align-items: start; }
