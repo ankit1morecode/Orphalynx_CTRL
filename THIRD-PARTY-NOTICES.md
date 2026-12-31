@@ -4,11 +4,13 @@ The Accordion in `src/ui/accordion.jsx` adapts [shadcn/ui Accordion as listed on
 
 The account menu in `src/ui/dropdown-menu.jsx` adapts [shadcn/ui Dropdown Menu](https://21st.dev/@shadcn/components/dropdown-menu), retrieved directly using 21st.dev catalog entry `997`. It uses the Radix Dropdown Menu dependency and local CSS.
 
-## shadcn/ui
+The telemetry views in `src/ui/tabs.jsx` adapt [Origin UI Tabs, With line](https://21st.dev/@originui/components/tabs), retrieved directly using 21st.dev catalog entry `422`. They use Radix Tabs and local CSS. [Origin UI license](https://github.com/shadcn/originui/blob/main/LICENSE.md)
 
-MIT License
+## MIT License
 
 Copyright (c) 2023 shadcn
+
+Copyright (c) 2025 Origin UI
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

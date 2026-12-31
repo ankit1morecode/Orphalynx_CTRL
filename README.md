@@ -42,7 +42,7 @@ For deployment, serve the app over HTTPS with `NODE_ENV=production` and the exac
 
 ## 21st.dev component
 
-The settings, recovery and request views use the shadcn Accordion listed on 21st.dev. The account menu uses the shadcn Dropdown Menu retrieved directly from 21st.dev. See [third-party notices](THIRD-PARTY-NOTICES.md).
+The settings, recovery and request views use the shadcn Accordion listed on 21st.dev. The account menu and telemetry views use shadcn Dropdown Menu and Origin UI Tabs retrieved directly from 21st.dev. See [third-party notices](THIRD-PARTY-NOTICES.md).
 
 To link your editor and project to your own 21st.dev account, run the official setup command from your project shell and complete sign-in.
 

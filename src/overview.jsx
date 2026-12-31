@@ -1,7 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
-import { Activity, Box, ChevronRight, CircleDot, Cpu, Network, RadioTower, Shield, TriangleAlert, Workflow } from 'lucide-react';
+import { Activity, Box, ChevronRight, CircleDot, Cpu, Network, RadioTower, Shield, Signal, TriangleAlert, Workflow } from 'lucide-react';
 import { Link } from 'react-router';
 import { Badge, DataTable, Facts, Section, TextLink, fullTime, pretty, utcTime } from './ui.jsx';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs.jsx';
 
 export const incidentColumns = [
   ['id', 'Incident', (item) => <Link className="cell-link" to={`/incidents?record=${item.id}`}><strong>{item.title}</strong><small>{item.id}</small></Link>],
@@ -55,8 +56,8 @@ export function NetworkPage({ data }) {
 }
 
 function Metric({ icon: Icon, title, value, detail, tone = 'blue', extra, to }) {
-  return <Link to={to} className="panel metric">
-    <span className="metric-top"><span className={`metric-icon ${tone}`}><Icon size={18} /></span><ChevronRight size={15} /></span>
+  return <Link to={to} className="panel metric" data-tone={tone}>
+    <span className="metric-top"><span className="metric-icon"><Icon size={18} aria-hidden="true" /></span><ChevronRight size={15} aria-hidden="true" /></span>
     <span className="metric-title">{title}</span>
     <span className="metric-value">{value}{extra && <small>{extra}</small>}</span>
     <span className="metric-detail">{detail}</span>
@@ -66,20 +67,29 @@ function Metric({ icon: Icon, title, value, detail, tone = 'blue', extra, to }) 
 export function Overview({ data }) {
   const peerNodes = data.nodes.filter(({ id }) => id.startsWith('PEER-'));
   const online = peerNodes.filter(({ status }) => status === 'Online').length;
+  const stale = peerNodes.filter(({ status }) => status === 'Stale').length;
+  const offline = peerNodes.filter(({ status }) => status === 'Offline').length;
   const active = data.incidents.filter(({ state }) => state !== 'Resolved');
   return <>
     <div className="metrics">
-      <Metric icon={Activity} title="System state" value={data.state} detail="One stale peer, one offline" tone="amber" to="/topology" />
+      <Metric icon={Activity} title="System state" value={data.state} detail={data.stateReason} tone="amber" to="/topology" />
       <Metric icon={Shield} title="Central authority" value={data.nodes[0].status} detail={`Epoch ${data.epoch} · STM32 controller`} tone="green" to="/authority" />
-      <Metric icon={Network} title="Peers online" value={online} extra={` / ${peerNodes.length}`} detail="One stale · One offline" tone="blue" to="/nodes" />
+      <Metric icon={Network} title="Peers online" value={online} extra={` / ${peerNodes.length}`} detail={`${stale} stale · ${offline} offline`} to="/nodes" />
       <Metric icon={TriangleAlert} title="Active incidents" value={active.length} detail={`${active.filter(({ severity }) => severity === 'High').length} high severity`} tone="purple" to="/incidents" />
     </div>
     <div className="overview-middle">
-      <Section title="Network topology" description="Controller, gateway and peer devices" action={<TextLink to="/topology">Expand</TextLink>}>
+      <Section title="Network topology" description="Controller, gateway and peer devices" action={<TextLink to="/topology">Expand</TextLink>} className="overview-topology">
         <Topology data={data} compact />
       </Section>
-      <Section title="Telemetry history" description="Synthetic samples · last 90 min" action={<TextLink to="/analytics">Analytics</TextLink>}>
-        <TelemetryChart samples={data.metrics} />
+      <Section title="Telemetry history" description="Synthetic samples · last 90 min" action={<TextLink to="/analytics">Analytics</TextLink>} className="overview-telemetry">
+        <Tabs defaultValue="devices">
+          <TabsList aria-label="Telemetry view">
+            <TabsTrigger value="devices"><Cpu size={15} aria-hidden="true" />Device metrics</TabsTrigger>
+            <TabsTrigger value="link"><Signal size={15} aria-hidden="true" />Link quality</TabsTrigger>
+          </TabsList>
+          <TabsContent value="devices"><TelemetryChart samples={data.metrics} showLatest /></TabsContent>
+          <TabsContent value="link"><TelemetryChart samples={data.metrics} fields={['loss', 'latency']} showLatest /></TabsContent>
+        </Tabs>
       </Section>
     </div>
     <div className="overview-bottom">
