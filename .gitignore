@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.local
+*.docx
+coverage/
+playwright-report/
+test-results/
+.21st/
+.mcp.json
+.mongodb/
+*.log
