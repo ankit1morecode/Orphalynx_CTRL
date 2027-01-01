@@ -36,7 +36,7 @@ export function createApp(config, logger = console) {
     }
     next();
   });
-  app.use('/api', express.json({ limit: '8kb' }), authRoutes(config), operationsRoutes());
+  app.use('/api', express.json({ limit: '8kb' }), authRoutes(config), operationsRoutes(config.telemetry));
   app.use('/api', (_req, _res, next) => next(httpError(404, 'API route not found.')));
   app.use(express.static(dist, { index: false, dotfiles: 'ignore' }));
   app.get('/{*page}', (req, res, next) => {

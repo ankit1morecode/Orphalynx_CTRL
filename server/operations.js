@@ -99,9 +99,10 @@ export function csvValue(value) {
   return `"${safe.replaceAll('"', '""')}"`;
 }
 
-export function operationsRoutes() {
+export function operationsRoutes(telemetry = liveTelemetry) {
   const router = Router();
-  router.get('/snapshot', (_req, res) => res.json({ ...demoSnapshot(), live: liveTelemetry.status() }));
+  router.get('/snapshot', (_req, res) => res.json({ ...demoSnapshot(), live: telemetry.status() }));
+  router.get('/live/telemetry', async (_req, res) => res.json(await telemetry.snapshot()));
   router.get('/request-options', (req, res) => {
     const options = Object.entries(workflows).filter(([, item]) => item.roles.includes(req.user.role))
       .map(([action, { label, targets }]) => ({ action, label, targets }));

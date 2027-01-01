@@ -41,6 +41,7 @@ test('real MongoDB API: origin, sessions, roles, idempotency, exports and logout
     };
 
     assert.equal((await get('/snapshot')).status, 401);
+    assert.equal((await get('/live/telemetry')).status, 401);
     assert.equal((await post('/login', { username: 'viewer', password }, null, 'http://other.test')).status, 403);
     assert.equal((await post('/login', { username: 'viewer', password: 'incorrect password' })).status, 401);
     const viewer = await login('viewer');
@@ -56,6 +57,9 @@ test('real MongoDB API: origin, sessions, roles, idempotency, exports and logout
     assert.equal(data.mode, 'DEMO');
     assert.equal(data.nodes.length, 6);
     assert.equal(data.live.publishesCommands, false);
+    const live = await (await get('/live/telemetry', viewer)).json();
+    assert.equal(live.connection, 'Disabled');
+    assert.deepEqual(live.readings, []);
     assert.equal((await get('/ledger', viewer)).status, 403);
     assert.equal((await get('/users', operator)).status, 403);
     assert.equal((await get('/users', admin)).status, 200);

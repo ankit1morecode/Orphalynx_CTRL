@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import {
   Activity, ArrowRight, BookOpen, Boxes, ChevronDown, ChevronRight, CircleHelp, Database, FlaskConical, GitBranch, GitMerge,
-  LayoutDashboard, LockKeyhole, LogOut, Menu, Network, PlugZap, Radio, RefreshCw, Settings2, Shield, ShieldAlert,
+  LayoutDashboard, LockKeyhole, LogOut, Menu, Network, PlugZap, Radio, RadioTower, RefreshCw, Settings2, Shield, ShieldAlert,
   ShieldCheck, Siren, SquareTerminal, X,
 } from 'lucide-react';
 import { api } from './api.js';
 import { AnalyticsPage, LedgerPage, RequestsPage, SettingsPage } from './audit.jsx';
+import { LiveHardwarePage } from './live-hardware.jsx';
 import { NetworkPage, Overview } from './overview.jsx';
 import { Badge, Brand, Notice, Updated, pretty } from './ui.jsx';
 import {
@@ -24,6 +25,7 @@ const requestRoles = ['OPERATOR', 'ADMINISTRATOR'];
 const groups = [
   ['Monitor', [
     ['/', 'Overview', LayoutDashboard, Overview, 'System health, device connectivity and incident activity.'],
+    ['/live', 'Live hardware', RadioTower, LiveHardwarePage, 'Readings and device freshness from the MQTT gateway.'],
     ['/topology', 'Network topology', Network, NetworkPage, 'Controller, gateway and peer connectivity.'],
     ['/nodes', 'Node management', Boxes, NodesPage, 'Device inventory, assigned roles and latest telemetry.'],
     ['/authority', 'Trust & authority', ShieldCheck, AuthorityPage, 'Trust, scope and authority epoch.'],
@@ -131,6 +133,8 @@ function Console({ user, onLogout }) {
   const pages = accessible.flatMap(([, links]) => links);
   const current = pages.find(([path]) => path === location.pathname) ?? pages[0];
   const [, title, , , description] = current;
+  const hardwarePage = current[0] === '/live';
+  const brokerConnection = data?.live?.connection ?? 'Connecting';
 
   useEffect(() => {
     document.title = `${title} | Orphalynx.CTRL`;
@@ -186,7 +190,7 @@ function Console({ user, onLogout }) {
           </NavLink>)}
         </div>)}
       </nav>
-      <div className="sidebar-footer"><span className="environment-icon"><Database size={16} /></span><div><strong>Demo environment</strong><small>Live adapter disabled</small></div></div>
+      <div className="sidebar-footer"><span className="environment-icon"><Database size={16} /></span><div><strong>{hardwarePage ? 'Hardware telemetry' : 'Demo environment'}</strong><small>MQTT {brokerConnection.toLowerCase()}</small></div></div>
     </aside>
     <div className="main-area">
       <header className="topbar">
@@ -195,8 +199,8 @@ function Console({ user, onLogout }) {
           <span className="breadcrumb-root">Workspace</span><ChevronRight className="breadcrumb-separator" size={14} aria-hidden="true" /><strong>{title}</strong>
         </div>
         <div className="topbar-right">
-          <Badge dot={false} tone="amber">DEMO</Badge>
-          <span className="topbar-broker"><PlugZap size={15} aria-hidden="true" /> MQTT disabled</span>
+          <Badge dot={false} tone={hardwarePage ? 'blue' : 'amber'}>{hardwarePage ? 'HARDWARE' : 'DEMO'}</Badge>
+          <span className="topbar-broker"><PlugZap size={15} aria-hidden="true" /> MQTT {brokerConnection.toLowerCase()}</span>
           <DropdownMenu>
             <DropdownMenuTrigger className="account-trigger" aria-label="Account menu">
               <span className="avatar" aria-hidden="true">{user.username.slice(0, 2).toUpperCase()}</span>
@@ -222,17 +226,17 @@ function Console({ user, onLogout }) {
         <div className="page-heading">
           <div><h1>{title}</h1><p>{description}</p></div>
           <div className="page-actions">
-            {data && <Updated data={data} />}
+            {data && !hardwarePage && <Updated data={data} />}
             <button type="button" className="icon-button refresh-button" aria-label="Refresh data" title="Refresh data" onClick={() => setRefresh((value) => value + 1)}><RefreshCw size={16} /></button>
           </div>
         </div>
         {error && <Notice tone="error">{data ? 'Data may be stale. ' : ''}{error}</Notice>}
         {!data && !error && <p className="muted" role="status">Loading demo telemetry…</p>}
         {data && <>
-          <div className="demo-banner"><FlaskConical size={16} aria-hidden="true" /><div><strong>Demo mode</strong><span>Synthetic telemetry and simulated outcomes</span></div>
-            <span className="demo-state"><ShieldAlert size={15} aria-hidden="true" /> {error ? 'Status stale' : data.state}</span></div>
+          {!hardwarePage && <div className="demo-banner"><FlaskConical size={16} aria-hidden="true" /><div><strong>Demo mode</strong><span>Synthetic telemetry and simulated outcomes</span></div>
+            <span className="demo-state"><ShieldAlert size={15} aria-hidden="true" /> {error ? 'Status stale' : data.state}</span></div>}
           <Routes>
-            {pages.map(([path, , , Page]) => <Route key={path} path={path} element={<Page data={data} work={work} user={user} compact={compact} setCompact={setCompact} />} />)}
+            {pages.map(([path, , , Page]) => <Route key={path} path={path} element={<Page data={data} work={work} user={user} compact={compact} setCompact={setCompact} refresh={refresh} />} />)}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </>}

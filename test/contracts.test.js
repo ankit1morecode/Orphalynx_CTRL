@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { loadConfig } from '../server/config.js';
 import { continuityFromHeartbeat, evidence, heartbeatStatus, summarizeLineage } from '../server/demo.js';
 import { csvValue, simulatedHistory } from '../server/operations.js';
-import { liveTelemetry, telemetrySchema } from '../server/telemetry.js';
+import { liveTelemetry, parseTelemetry, telemetrySchema } from '../server/telemetry.js';
 
 test('invalid or stale heartbeats do not imply device health or active continuity', () => {
   assert.equal(heartbeatStatus(null), 'Unknown');
@@ -32,13 +32,29 @@ test('requests persist their correlation and display results only after each sim
   assert.equal(simulatedHistory({ ...command, target: 'PEER-04' }, 8000).at(-1).status, 'REJECTED');
 });
 
-test('the reserved telemetry schema enforces units and a disabled live boundary', () => {
+test('telemetry validates units, topic identity, timestamps and replayed retained packets', () => {
   const sample = { version: 1, deviceId: 'PEER-01', observedAt: '2026-01-15T09:00:00Z', cpuPercent: 21, freeHeapBytes: null, uptimeMs: 10, packetLossPercent: 0 };
   assert.equal(telemetrySchema.safeParse(sample).success, true);
   assert.equal(telemetrySchema.safeParse({ ...sample, cpuPercent: 101 }).success, false);
   assert.equal(telemetrySchema.safeParse({ ...sample, extra: 1 }).success, false);
   assert.equal(telemetrySchema.safeParse({ ...sample, observedAt: 'not a timestamp' }).success, false);
   assert.deepEqual(liveTelemetry.status(), { connection: 'Disabled', receivesTelemetry: false, publishesCommands: false });
+  const payload = Buffer.from(JSON.stringify(sample));
+  const receivedAt = new Date(sample.observedAt);
+  const topic = 'orx/nodes/PEER-01/telemetry';
+  assert.equal(parseTelemetry(topic, payload, { receivedAt })?.deviceId, sample.deviceId);
+  assert.equal(parseTelemetry('orx/nodes/OTHER/telemetry', payload, { receivedAt }), null);
+  assert.equal(parseTelemetry(topic, payload, { receivedAt, retained: true }), null);
+  assert.equal(parseTelemetry(topic, payload, { receivedAt: new Date(receivedAt.getTime() + 61_000) }), null);
+  assert.equal(parseTelemetry(topic, Buffer.alloc(2049), { receivedAt }), null);
+});
+
+test('the live adapter requires TLS, a CA file and separate broker credentials', () => {
+  const env = { MQTT_URL: 'mqtts://127.0.0.1:8883', MQTT_USERNAME: 'reader', MQTT_PASSWORD: 'device-secret', MQTT_CA_FILE: 'ca.crt' };
+  assert.equal(loadConfig(env).mqtt.caFile, 'ca.crt');
+  assert.throws(() => loadConfig({ ...env, MQTT_URL: 'mqtt://127.0.0.1:1883' }));
+  assert.throws(() => loadConfig({ ...env, MQTT_URL: 'mqtts://reader:secret@localhost:8883' }));
+  assert.throws(() => loadConfig({ ...env, MQTT_CA_FILE: undefined }));
 });
 
 test('production requires an exact HTTPS browser origin', () => {
