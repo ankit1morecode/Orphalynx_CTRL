@@ -130,7 +130,7 @@ h1 { font-size: clamp(27px, 2.65vw, 38px); letter-spacing: -.95px; font-weight: 
 .topo-parent { display: flex; justify-content: center; }
 .topo-node { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; gap: 0 6px; font-size: 10px; padding: 6px 7px; min-width: 0; width: 100%; max-width: 137px; text-align: left; background: #1a2536; color: #e4edf9; border: 1px solid #3a4b64; border-radius: 7px; }
 .topo-node:hover, .topo-node.selected { border-color: #61bfae; background: #1a313c; }
-.topo-node strong { font-family: var(--mono); font-size: 10px; }
+.topo-node strong { font-size: 11px; }
 .topo-role { color: #b6c3d8; }
 .topo-icon { display: grid; place-items: center; height: 25px; width: 25px; grid-row: span 2; color: var(--blue); background: #253650; border-radius: 5px; }
 .topo-icon.stale { color: var(--amber); background: #382d21; }

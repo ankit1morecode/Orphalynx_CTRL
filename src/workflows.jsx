@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, GitFork, RadioTower, ShieldCheck } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
+import { deviceName } from './device-names.js';
 import { Badge, DataTable, Facts, Notice, Section, Steps, TextLink, fullTime, measure, pretty } from './ui.jsx';
 import { incidentColumns } from './overview.jsx';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion.jsx';
@@ -56,7 +57,7 @@ export function IncidentsPage({ data, work }) {
     {selected && <Section title={selected.title} description={selected.detail}
       action={<RequestButton work={work} action="INVESTIGATE" target={selected.id} />}>
       <Facts entries={[
-        ['Record', selected.id], ['Reported by', selected.source], ['Target', selected.target], ['Detected', fullTime(selected.time)],
+        ['Record', selected.id], ['Reported by', deviceName(selected.source)], ['Target', deviceName(selected.target)], ['Detected', fullTime(selected.time)],
         ['Status', <Badge>{selected.state}</Badge>],
         ['Evidence', selected.evidence.length ? <TextLink to={`/evidence?record=${selected.evidence[0]}`}>{selected.evidence.length} records</TextLink> : 'Unavailable'],
       ]} />
@@ -116,12 +117,12 @@ export function AuthorityPage({ data, work }) {
       action={<RequestButton work={work} action="REVIEW_AUTHORITY" target={data.currentDefender} />}>
       <Facts entries={[
         ['Policy authority', data.nodes[0].name], ['Status', <Badge>{data.nodes[0].status}</Badge>], ['Epoch', data.epoch],
-        ['Police node', data.currentDefender], ['Scope', 'Demo incident coordination'], ['Assignment expires', fullTime(data.assignmentExpiresAt)],
+        ['Police node', deviceName(data.currentDefender)], ['Scope', 'Demo incident coordination'], ['Assignment expires', fullTime(data.assignmentExpiresAt)],
       ]} />
     </Section>
     <Section title="Trust registry">
       <DataTable rows={holders} columns={[
-        ['id', 'Device'], ['trust', 'Trust', (node) => <Badge>{node.trust}</Badge>],
+        ['id', 'Device', (node) => <span title={node.id}>{node.name}</span>], ['trust', 'Trust', (node) => <Badge>{node.trust}</Badge>],
         ['credential', 'Trust credential'], ['assignment', 'Police assignment'], ['status', 'Connection', (node) => <Badge>{node.status}</Badge>],
       ]} />
     </Section>
@@ -141,7 +142,7 @@ export function MigrationPage({ data, work }) {
     </Section>
     <Section title="Candidate assessment">
       <Facts entries={[
-        ['Active police node', migration.from], ['Candidate', migration.candidate], ['Current epoch', migration.epoch],
+        ['Active police node', deviceName(migration.from)], ['Candidate', deviceName(migration.candidate)], ['Current epoch', migration.epoch],
         ['Candidate CPU', measure(data.nodes.find(({ id }) => id === migration.candidate)?.cpu, '%')],
         ['Warning lead time', migration.leadTime], ['Commit confirmation', 'Pending'],
       ]} />

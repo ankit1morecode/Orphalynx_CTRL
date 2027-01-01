@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { api } from './api.js';
 import { AnalyticsPage, LedgerPage, RequestsPage, SettingsPage } from './audit.jsx';
+import { deviceName } from './device-names.js';
 import { LiveHardwarePage } from './live-hardware.jsx';
 import { NetworkPage, Overview } from './overview.jsx';
 import { Badge, Brand, Notice, Updated, pretty } from './ui.jsx';
@@ -147,7 +148,11 @@ function Console({ user, onLogout }) {
     let timer;
     const update = async () => {
       try {
-        setData(await api('/snapshot', { signal: controller.signal }));
+        const snapshot = await api('/snapshot', { signal: controller.signal });
+        setData({
+          ...snapshot,
+          nodes: snapshot.nodes.map((node) => ({ ...node, name: deviceName(node.id, node.name) })),
+        });
         setError('');
       } catch (reason) {
         if (controller.signal.aborted) return;

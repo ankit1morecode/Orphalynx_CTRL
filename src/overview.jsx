@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Activity, Box, ChevronRight, CircleDot, Cpu, Network, RadioTower, Shield, Signal, TriangleAlert, Workflow } from 'lucide-react';
 import { Link } from 'react-router';
+import { deviceName } from './device-names.js';
 import { Badge, DataTable, Facts, Section, TextLink, fullTime, pretty, utcTime } from './ui.jsx';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs.jsx';
 
@@ -8,7 +9,7 @@ export const incidentColumns = [
   ['id', 'Incident', (item) => <Link className="cell-link" to={`/incidents?record=${item.id}`}><strong>{item.title}</strong><small>{item.id}</small></Link>],
   ['severity', 'Severity', (item) => <Badge>{item.severity}</Badge>],
   ['state', 'Status', (item) => <Badge>{item.state}</Badge>],
-  ['source', 'Source', (item) => <span className="mono">{item.source}</span>],
+  ['source', 'Source', (item) => <span title={item.source}>{deviceName(item.source)}</span>],
   ['time', 'Detected (UTC)', (item) => utcTime(item.time)],
 ];
 
@@ -27,7 +28,7 @@ export function Topology({ data, compact = false }) {
   const nodeButton = (node, Icon) => <button type="button" key={node.id} className={`topo-node ${selected === node.id ? 'selected' : ''}`}
     aria-pressed={selected === node.id} onClick={() => setSelected(node.id)}>
     <span className={`topo-icon ${node.status.toLowerCase()}`}><Icon size={16} aria-hidden="true" /></span>
-    <strong>{node.id}</strong><span className="topo-role">{pretty(node.role)}</span>
+    <strong>{node.name}</strong><span className="topo-role">{pretty(node.role)}</span>
     <span className={`topo-status ${node.status.toLowerCase()}`}>{node.status}</span>
   </button>;
   return <>
@@ -45,9 +46,10 @@ export function Topology({ data, compact = false }) {
 }
 
 export function NetworkPage({ data }) {
+  const gateway = data.nodes.find(({ role }) => role === 'GATEWAY');
   return <div className="page-grid">
     <Section title="Device topology" description="Select a device to inspect its status." className="span-wide"><Topology data={data} /></Section>
-    <Section title="Gateway links"><Facts entries={[
+    <Section title={`${gateway?.name ?? 'Gateway'} links`}><Facts entries={[
       ['Wi-Fi', <Badge>{data.gatewayLinks.wifi}</Badge>], ['UART to controller', <Badge>{data.gatewayLinks.uart}</Badge>],
       ['MQTT broker', <Badge>{data.gatewayLinks.mqtt}</Badge>], ['Test target', 'Simulated'],
       ['Deception service', 'Simulated'], ['Independent enforcement', 'Unavailable'],
@@ -70,10 +72,12 @@ export function Overview({ data }) {
   const stale = peerNodes.filter(({ status }) => status === 'Stale').length;
   const offline = peerNodes.filter(({ status }) => status === 'Offline').length;
   const active = data.incidents.filter(({ state }) => state !== 'Resolved');
+  const deviceIssues = peerNodes.filter(({ status }) => ['Stale', 'Offline'].includes(status))
+    .map(({ name, status }) => `${name} is ${status.toLowerCase()}`).join(' · ');
   return <>
     <div className="metrics">
-      <Metric icon={Activity} title="System state" value={data.state} detail={data.stateReason} tone="amber" to="/topology" />
-      <Metric icon={Shield} title="Central authority" value={data.nodes[0].status} detail={`Epoch ${data.epoch} · STM32 controller`} tone="green" to="/authority" />
+      <Metric icon={Activity} title="System state" value={data.state} detail={deviceIssues || data.stateReason} tone="amber" to="/topology" />
+      <Metric icon={Shield} title="Central authority" value={data.nodes[0].status} detail={`Epoch ${data.epoch} · ${data.nodes[0].name}`} tone="green" to="/authority" />
       <Metric icon={Network} title="Peers online" value={online} extra={` / ${peerNodes.length}`} detail={`${stale} stale · ${offline} offline`} to="/nodes" />
       <Metric icon={TriangleAlert} title="Active incidents" value={active.length} detail={`${active.filter(({ severity }) => severity === 'High').length} high severity`} tone="purple" to="/incidents" />
     </div>
@@ -104,6 +108,6 @@ export function Overview({ data }) {
         </li>)}</ul>
       </Section>
     </div>
-    <div className="overview-footer"><span>Police assignment <strong>{data.currentDefender}</strong></span><span>Gateway Wi-Fi <strong>{data.gatewayLinks.wifi}</strong></span><span>Verified active quarantine <strong>0</strong></span></div>
+    <div className="overview-footer"><span>Police assignment <strong>{deviceName(data.currentDefender)}</strong></span><span>Gateway Wi-Fi <strong>{data.gatewayLinks.wifi}</strong></span><span>Verified active quarantine <strong>0</strong></span></div>
   </>;
 }

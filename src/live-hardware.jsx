@@ -1,9 +1,16 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { deviceName } from './device-names.js';
 import { Badge, DataTable, Notice, Section, Updated, fullTime, measure } from './ui.jsx';
 
 const columns = [
-  ['deviceId', 'Device', (device) => <strong className="mono">{device.deviceId}</strong>],
+  ['deviceId', 'Device', ({ deviceId }) => {
+    const name = deviceName(deviceId);
+    return <span className="cell-link">
+      <strong>{name}</strong>
+      {name !== deviceId && <small className="mono">{deviceId}</small>}
+    </span>;
+  }],
   ['freshness', 'Freshness', (device) => <Badge>{device.freshness}</Badge>],
   ['freeHeapBytes', 'Free heap', (device) => measure(device.freeHeapBytes, ' bytes')],
   ['uptimeMs', 'Uptime', (device) => measure(device.uptimeMs == null ? null : Math.floor(device.uptimeMs / 1000), ' s')],
